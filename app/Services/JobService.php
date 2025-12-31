@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Http;
+
 class JobService
 {
     private array $includes = [];
@@ -18,7 +20,35 @@ class JobService
 
     public function fetch(): array
     {
-        return [];
+        $query = [];
+
+        if($this->page !== null) {
+            $query['page'] = $this->page;
+        }
+
+        foreach($this->includes as $i => $include){
+            $query['include'][] = $include;
+        }
+
+        foreach($this->filters as $k => $filter) {
+            $query['filter'][$k] = $filter;
+        }
+
+        $response = Http::timeout(5)->get(
+            'https://api.baseplate.appetiserdev.tech/api/v1/jobs',
+            $query
+        );
+
+        if(!$response->successful()) {
+            throw new \InvalidArgumentException('API Request Failed.');
+        }
+
+        // Reset States
+        $this->includes = [];
+        $this->filters = [];
+        $this->page = null;
+
+        return $response->json;
     }
 
     public function includes(array $includes): self {
