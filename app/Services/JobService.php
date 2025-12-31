@@ -51,4 +51,17 @@ class JobService
 
         return $this;
     }
+
+    public function page(int $page): self {
+        if($page < 1) {
+            throw new \InvalidArgumentException('Page must be greater that or equal to 1');
+        }
+
+        $this->page = $page;
+
+        return $this;
+    }
+
+
+
 }
