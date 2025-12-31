@@ -14,4 +14,19 @@ class JobService
     {
         return [];
     }
+
+    public function includes(array $includes): self {
+        if(empty($includes)) {
+            throw new \InvalidArgumentException('Includes cannot be empty');
+        }
+
+        foreach($includes as $key => $include) {
+            if(!is_string($include)){
+                throw new \InvalidArgumentException('Include Param value must be string');
+            }
+        }
+        $this->includes = array_unique($includes);
+
+        return $this;
+    }
 }
