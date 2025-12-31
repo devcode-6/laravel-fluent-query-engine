@@ -10,6 +10,12 @@ class JobService
     private array $filters  = [];
     private ?int $page      = null;
 
+    private CONST ALLOWED_FILTERS = [
+        'category_id',
+        'author_id',
+        'search'
+    ];
+
     public function fetch(): array
     {
         return [];
@@ -26,6 +32,22 @@ class JobService
             }
         }
         $this->includes = array_unique($includes);
+
+        return $this;
+    }
+
+    public function filters(array $filters): self {
+        foreach($filters as $key => $filter) {
+            if(!in_array($key, self::ALLOWED_FILTERS, true)) {
+                throw new \InvalidArgumentException('Invalid Filter: {$key}');
+            }
+
+            if($filter == null || $filter == '') {
+                throw new \InvalidArgumentException('Empty Value for Filter: {$key}');
+            }
+        }
+
+        $this->filters = $filters;
 
         return $this;
     }
